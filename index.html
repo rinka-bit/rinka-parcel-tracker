@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf7ff">
+  <title>Rinka Parcel Tracker</title>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <style>
+    :root {
+      --blue: #65b9e8;
+      --blue-dark: #258bc5;
+      --blue-light: #eaf7ff;
+      --text: #34495a;
+      --muted: #8294a2;
+      --border: #dcecf5;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 32px 16px;
+      background: linear-gradient(160deg, #eaf7ff, #f8fcff 55%, #edf8ff);
+      color: var(--text);
+      font-family: "Tahoma", "Leelawadee UI", sans-serif;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 30px auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      font-size: 38px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #398fbd;
+      font-size: 26px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 9px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 35px rgba(75, 151, 190, 0.10);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .mode-button {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fcff;
+      color: #6e8798;
+      padding: 12px 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .mode-button.active {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      color: var(--blue-dark);
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      font-size: 16px;
+      color: var(--text);
+      background: #fbfdff;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(101, 185, 232, 0.13);
+    }
+
+    .hint {
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .field {
+      margin-bottom: 19px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .turnstile-area {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+      min-height: 65px;
+    }
+
+    .search-button {
+      width: 100%;
+      border: 0;
+      border-radius: 13px;
+      padding: 15px;
+      background: var(--blue);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .search-button:hover {
+      background: var(--blue-dark);
+    }
+
+    .search-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+
+    .message.error {
+      display: block;
+      background: #fff1f1;
+      color: #c65d5d;
+    }
+
+    .message.info {
+      display: block;
+      background: #eff9ff;
+      color: #438bb5;
+    }
+
+    .results {
+      margin-top: 22px;
+    }
+
+    .results-title {
+      font-weight: bold;
+      margin-bottom: 12px;
+      color: #438fb9;
+    }
+
+    .parcel {
+      border: 1px solid var(--border);
+      background: #fbfdff;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .tracking-number {
+      font-size: 17px;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+      overflow-wrap: anywhere;
+    }
+
+    .shipping-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    .track-link {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 13px;
+      border-radius: 9px;
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      color: #9aabb7;
+      font-size: 12px;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 380px) {
+      .card {
+        padding: 22px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo">❄️</div>
+      <h1>Rinka Parcel Tracker</h1>
+      <div class="subtitle">ระบบตรวจสอบเลขพัสดุของ Rinka Shop</div>
+    </header>
+
+    <section class="card">
+      <form id="searchForm">
+        <label class="field-label">เลือกวิธีค้นหา</label>
+
+        <div class="mode-switch">
+          <button type="button" class="mode-button active" id="twitterMode">
+            Twitter / X
+          </button>
+          <button type="button" class="mode-button" id="phoneMode">
+            เบอร์โทรศัพท์
+          </button>
+        </div>
+
+        <div class="field">
+          <label class="field-label" id="mainLabel" for="mainInput">
+            Twitter / X
+          </label>
+          <input
+            id="mainInput"
+            type="text"
+            placeholder="กรอก Username โดยไม่ต้องใส่ @"
+            autocomplete="off"
+            required
+          >
+          <div class="hint" id="mainHint">
+            กรอกชื่อแอคเคานต์ Twitter / X ที่ใช้สั่งซื้อ
+          </div>
+        </div>
+
+        <div class="field" id="last4Field">
+          <label class="field-label" for="last4Input">
+            เลข 4 ตัวท้ายของเบอร์โทรศัพท์
+          </label>
+          <input
+            id="last4Input"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="เช่น 5678"
+            autocomplete="off"
+          >
+          <div class="hint">
+            ใช้ยืนยันตัวตนเพื่อแสดงเฉพาะพัสดุของเบอร์โทรศัพท์ที่ตรงกัน
+          </div>
+        </div>
+
+        <div class="turnstile-area">
+          <div
+            class="cf-turnstile"
+            data-sitekey="0x4AAAAAAHA7iGOD-z2wn2MU"
+            data-callback="onTurnstileSuccess"
+            data-expired-callback="onTurnstileExpired"
+            data-error-callback="onTurnstileError"
+            data-theme="light"
+          ></div>
+        </div>
+
+        <button class="search-button" id="searchButton" type="submit">
+          ค้นหาพัสดุ
+        </button>
+
+        <div class="message" id="message"></div>
+      </form>
+
+      <div class="results" id="results"></div>
+    </section>
+
+    <footer class="footer">
+      Rinka Shop · Parcel Tracking
+    </footer>
+  </main>
+
+  <script>
+    const API_URL =
+      "https://rinka-parcel-tracker-api.merchenta-store.workers.dev";
+
+    let searchMode = "twitter";
+    let turnstileToken = "";
+    let isSearching = false;
+
+    const form = document.getElementById("searchForm");
+    const mainInput = document.getElementById("mainInput");
+    const last4Input = document.getElementById("last4Input");
+    const last4Field = document.getElementById("last4Field");
+    const mainLabel = document.getElementById("mainLabel");
+    const mainHint = document.getElementById("mainHint");
+    const twitterMode = document.getElementById("twitterMode");
+    const phoneMode = document.getElementById("phoneMode");
+    const searchButton = document.getElementById("searchButton");
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+
+    function onTurnstileSuccess(token) {
+      turnstileToken = token;
+    }
+
+    function onTurnstileExpired() {
+      turnstileToken = "";
+    }
+
+    function onTurnstileError() {
+      turnstileToken = "";
+      showMessage("ไม่สามารถยืนยัน Turnstile ได้ กรุณาลองใหม่อีกครั้ง", "error");
+    }
+
+    window.onTurnstileSuccess = onTurnstileSuccess;
+    window.onTurnstileExpired = onTurnstileExpired;
+    window.onTurnstileError = onTurnstileError;
+
+    function setMode(mode) {
+      searchMode = mode;
+      results.innerHTML = "";
+      clearMessage();
+
+      if (mode === "twitter") {
+        twitterMode.classList.add("active");
+        phoneMode.classList.remove("active");
+
+        mainLabel.textContent = "Twitter / X";
+        mainInput.placeholder = "กรอก Username โดยไม่ต้องใส่ @";
+        mainInput.type = "text";
+        mainInput.inputMode = "text";
+        mainHint.textContent =
+          "กรอกชื่อแอคเคานต์ Twitter / X ที่ใช้สั่งซื้อ";
+
+        last4Field.classList.remove("hidden");
+        last4Input.required = true;
+      } else {
+        phoneMode.classList.add("active");
+        twitterMode.classList.remove("active");
+
+        mainLabel.textContent = "เบอร์โทรศัพท์";
+        mainInput.placeholder = "กรอกเบอร์โทรศัพท์ 10 หลัก";
+        mainInput.type = "tel";
+        mainInput.inputMode = "numeric";
+        mainHint.textContent =
+          "กรอกเบอร์โทรศัพท์ที่ใช้ในการสั่งซื้อ";
+
+        last4Field.classList.add("hidden");
+        last4Input.required = false;
+      }
+
+      mainInput.value = "";
+      last4Input.value = "";
+    }
+
+    twitterMode.addEventListener("click", () => setMode("twitter"));
+    phoneMode.addEventListener("click", () => setMode("phone"));
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "message " + type;
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "-";
+
+      const parts = dateString.split("-");
+      if (parts.length !== 3) return dateString;
+
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function renderResults(parcels) {
+      results.innerHTML = "";
+
+      if (!Array.isArray(parcels) || parcels.length === 0) {
+        results.innerHTML = `
+          <div class="message info">
+            ไม่พบพัสดุที่กำลังจัดส่งในขณะนี้
+          </div>
+        `;
+        return;
+      }
+
+      const title = document.createElement("div");
+      title.className = "results-title";
+      title.textContent = `พบพัสดุ ${parcels.length} รายการ`;
+      results.appendChild(title);
+
+      parcels.forEach((parcel) => {
+        const card = document.createElement("div");
+        card.className = "parcel";
+
+        const tracking = document.createElement("div");
+        tracking.className = "tracking-number";
+        tracking.textContent = parcel.tracking_number || "-";
+
+        const date = document.createElement("div");
+        date.className = "shipping-date";
+        date.textContent =
+          "วันที่จัดส่ง: " + formatDate(parcel.shipped_date);
+
+        const link = document.createElement("a");
+        link.className = "track-link";
+        link.href = "https://track.thailandpost.co.th/";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "ติดตามพัสดุที่ไปรษณีย์ไทย ↗";
+
+        card.appendChild(tracking);
+        card.appendChild(date);
+        card.appendChild(link);
+        results.appendChild(card);
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (isSearching) return;
+
+      clearMessage();
+      results.innerHTML = "";
+
+      if (!turnstileToken) {
+        showMessage(
+          "กรุณารอการยืนยันความปลอดภัยจาก Cloudflare ก่อนค้นหา",
+          "error"
+        );
+        return;
+      }
+
+      const value = mainInput.value.trim();
+      const last4 = last4Input.value.trim();
+
+      if (!value) {
+        showMessage("กรุณากรอกข้อมูลสำหรับค้นหา", "error");
+        return;
+      }
+
+      let requestBody;
+
+      if (searchMode === "twitter") {
+        const twitter = value.replace(/^@/, "").trim();
+
+        if (!/^[A-Za-z0-9_]{1,30}$/.test(twitter)) {
+          showMessage("กรุณาตรวจสอบ Username Twitter / X", "error");
+          return;
+        }
+
+        if (!/^\d{4}$/.test(last4)) {
+          showMessage("กรุณากรอกเลข 4 ตัวท้ายให้ครบ", "error");
+          return;
+        }
+
+        requestBody = {
+          type: "twitter",
+          twitter,
+          last4,
+          turnstileToken
+        };
+      } else {
+        const phone = value.replace(/\D/g, "");
+
+        if (!/^0\d{9}$/.test(phone)) {
+          showMessage("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก", "error");
+          return;
+        }
+
+        requestBody = {
+          type: "phone",
+          phone,
+          turnstileToken
+        };
+      }
+
+      isSearching = true;
+      searchButton.disabled = true;
+      searchButton.textContent = "กำลังค้นหา...";
+
+      try {
+        const response = await fetch(`${API_URL}/search`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error(
+            data.message || data.error || "ไม่สามารถค้นหาพัสดุได้"
+          );
+        }
+
+        renderResults(data.parcels || []);
+      } catch (error) {
+        console.error("Parcel search error:", error);
+        showMessage(
+          "เกิดข้อผิดพลาดในการค้นหา กรุณาลองใหม่อีกครั้ง",
+          "error"
+        );
+      } finally {
+        isSearching = false;
+        searchButton.disabled = false;
+        searchButton.textContent = "ค้นหาพัสดุ";
+
+        turnstileToken = "";
+
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
