@@ -447,7 +447,8 @@
 
         const link = document.createElement("a");
         link.className = "track-link";
-        link.href = "https://track.thailandpost.co.th/";
+        link.href = "https://track.thailandpost.co.th/?trackNumber=" +
+  encodeURIComponent(parcel.tracking_number);
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "ติดตามพัสดุที่ไปรษณีย์ไทย ↗";
