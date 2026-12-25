@@ -535,19 +535,37 @@
 
         const data = await response.json();
 
-        if (!response.ok || !data.ok) {
-          throw new Error(
+                if (!response.ok || !data.ok) {
+          const error = new Error(
             data.message || data.error || "ไม่สามารถค้นหาพัสดุได้"
           );
+
+          error.status = response.status;
+          throw error;
         }
 
         renderResults(data.parcels || []);
+     
       } catch (error) {
         console.error("Parcel search error:", error);
-        showMessage(
-          "เกิดข้อผิดพลาดในการค้นหา กรุณาลองใหม่อีกครั้ง",
-          "error"
-        );
+
+        if (error.status === 429) {
+          showMessage(
+            "ค้นหาบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้งนะคะ",
+            "error"
+          );
+        } else if (error.status === 403) {
+          showMessage(
+            "การยืนยันความปลอดภัยไม่ผ่าน กรุณาลองใหม่อีกครั้งค่ะ",
+            "error"
+          );
+        } else {
+          showMessage(
+            "เกิดข้อผิดพลาดในการค้นหา กรุณาลองใหม่อีกครั้ง",
+            "error"
+          );
+        }
+
       } finally {
         isSearching = false;
         searchButton.disabled = false;
