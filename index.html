@@ -1,22 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eaf7ff">
+  <meta name="description" content="ระบบตรวจสอบเลขพัสดุ Rinka Shop">
   <title>Rinka Parcel Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <style>
     :root {
-      --blue: #65b9e8;
-      --blue-dark: #258bc5;
+      --blue: #80c9ed;
+      --blue-dark: #399bc9;
+      --blue-deep: #347fa5;
       --blue-light: #eaf7ff;
-      --text: #34495a;
-      --muted: #8294a2;
+      --blue-pale: #f5fbff;
+      --pink: #f6dce8;
+      --text: #526b7c;
+      --muted: #91a5b2;
       --border: #dcecf5;
       --white: #ffffff;
+      --shadow: 0 12px 35px rgba(88, 154, 187, 0.12);
+      --radius: 22px;
     }
 
     * {
@@ -26,213 +37,476 @@
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 16px;
-      background: linear-gradient(160deg, #eaf7ff, #f8fcff 55%, #edf8ff);
+      padding: 38px 16px 28px;
       color: var(--text);
-      font-family: "Tahoma", "Leelawadee UI", sans-serif;
+      font-family: "Itim", "Mali", sans-serif;
+      background-color: #f5fbff;
+      background-image:
+        linear-gradient(rgba(173, 218, 241, 0.17) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(173, 218, 241, 0.17) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+      background-size: 32px 32px, 32px 32px, 8px 8px, 8px 8px;
+      background-position: 0 0, 0 0, 0 0, 0 0;
+    }
+
+    button, input {
+      font: inherit;
     }
 
     .container {
       width: 100%;
-      max-width: 520px;
-      margin: 30px auto;
+      max-width: 490px;
+      margin: 12px auto;
     }
+
+    /* Header */
 
     .header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 82px;
+      height: 76px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 2px solid #d7ecf8;
+      border-radius: 25px;
+      box-shadow: 0 7px 0 #dceef8;
+      transform: rotate(-3deg);
     }
 
     .logo {
-      font-size: 38px;
-      margin-bottom: 8px;
+      font-size: 39px;
+      line-height: 1;
+    }
+
+    .logo-bow {
+      position: absolute;
+      top: -15px;
+      right: -12px;
+      font-size: 26px;
+      transform: rotate(12deg);
+    }
+
+    .sparkle {
+      position: absolute;
+      color: #9bcfe9;
+      font-size: 20px;
+    }
+
+    .sparkle.left {
+      left: calc(50% - 75px);
+      top: 17px;
+    }
+
+    .sparkle.right {
+      right: calc(50% - 78px);
+      top: 3px;
     }
 
     h1 {
       margin: 0;
-      color: #398fbd;
-      font-size: 26px;
+      color: var(--blue-deep);
+      font-family: "Mali", sans-serif;
+      font-size: clamp(22px, 5vw, 27px);
+      font-weight: 700;
+      letter-spacing: -0.6px;
     }
 
     .subtitle {
       color: var(--muted);
       font-size: 14px;
-      margin-top: 9px;
+      margin-top: 7px;
     }
 
+    .header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 5px 14px;
+      border: 1px solid #e0eff8;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.85);
+      color: #83aec5;
+      font-size: 12px;
+    }
+
+    /* Main card */
+
     .card {
+      position: relative;
+      overflow: hidden;
       background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 26px 22px;
-      box-shadow: 0 12px 35px rgba(75, 151, 190, 0.10);
+      border: 1.5px solid #dcecf5;
+      border-radius: 25px;
+      padding: 27px 25px 25px;
+      box-shadow: var(--shadow);
+    }
+
+    .card::before,
+    .card::after {
+      content: "✿";
+      position: absolute;
+      color: #dceefa;
+      font-size: 24px;
+      pointer-events: none;
+    }
+
+    .card::before {
+      top: 12px;
+      right: 17px;
+    }
+
+    .card::after {
+      bottom: 10px;
+      left: 14px;
+      font-size: 19px;
+    }
+
+    .card-heading {
+      text-align: center;
+      margin-bottom: 23px;
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      color: #568eae;
+      font-family: "Mali", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
     }
 
     .field-label {
       display: block;
+      color: #607f94;
       font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 10px;
+      font-weight: 600;
+      margin-bottom: 9px;
     }
+
+    /* Search mode */
 
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 22px;
+      gap: 9px;
+      padding: 5px;
+      margin-bottom: 23px;
+      background: #f2f9fd;
+      border: 1px solid #e4f0f7;
+      border-radius: 16px;
     }
 
     .mode-button {
-      border: 1px solid var(--border);
+      min-height: 45px;
+      border: 1px solid transparent;
       border-radius: 12px;
-      background: #f8fcff;
-      color: #6e8798;
-      padding: 12px 8px;
-      font-size: 14px;
+      background: transparent;
+      color: #91a5b2;
+      padding: 10px 7px;
+      font-size: 13px;
       cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .mode-button:hover {
+      background: #fff;
+      color: var(--blue-dark);
     }
 
     .mode-button.active {
-      background: var(--blue-light);
-      border-color: var(--blue);
+      background: #fff;
+      border-color: #cce7f6;
       color: var(--blue-dark);
-      font-weight: bold;
+      font-weight: 600;
+      box-shadow: 0 3px 9px rgba(87, 157, 190, 0.10);
     }
 
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      font-size: 16px;
-      color: var(--text);
-      background: #fbfdff;
-    }
-
-    input:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(101, 185, 232, 0.13);
-    }
-
-    .hint {
-      font-size: 12px;
-      line-height: 1.6;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    /* Input fields */
 
     .field {
       margin-bottom: 19px;
     }
 
-    .hidden {
-      display: none;
+    input {
+      display: block;
+      width: 100%;
+      min-height: 49px;
+      padding: 12px 15px;
+      border: 1.5px solid #dfedf5;
+      border-radius: 13px;
+      outline: none;
+      color: var(--text);
+      background: #fbfdff;
+      font-size: 15px;
+      transition: 0.2s ease;
     }
+
+    input::placeholder {
+      color: #b4c3cc;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(128, 201, 237, 0.16);
+    }
+
+    .hint {
+      margin-top: 8px;
+      padding-left: 2px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Turnstile */
 
     .turnstile-area {
       display: flex;
       justify-content: center;
-      margin: 20px 0;
+      align-items: center;
       min-height: 65px;
+      margin: 19px 0 17px;
+      overflow: hidden;
     }
+
+    /* Search button */
 
     .search-button {
       width: 100%;
+      min-height: 51px;
       border: 0;
-      border-radius: 13px;
-      padding: 15px;
-      background: var(--blue);
-      color: white;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #91d2f0, #68b9e2);
+      color: #fff;
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 600;
+      box-shadow: 0 5px 0 #d1eaf7;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.2s ease;
     }
 
-    .search-button:hover {
-      background: var(--blue-dark);
+    .search-button:hover:not(:disabled) {
+      background: linear-gradient(135deg, #76c5e9, #4da8d6);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 #d1eaf7;
+    }
+
+    .search-button:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #d1eaf7;
     }
 
     .search-button:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      box-shadow: none;
     }
+
+    /* Messages */
 
     .message {
       display: none;
-      padding: 13px;
-      border-radius: 12px;
+      padding: 13px 15px;
+      border-radius: 13px;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       margin-top: 16px;
     }
 
     .message.error {
       display: block;
-      background: #fff1f1;
-      color: #c65d5d;
+      background: #fff3f4;
+      border: 1px solid #f8e0e3;
+      color: #c56d79;
     }
 
     .message.info {
       display: block;
-      background: #eff9ff;
-      color: #438bb5;
+      background: #f0f9ff;
+      border: 1px solid #dceefa;
+      color: #548eaf;
     }
 
+    /* Results */
+
     .results {
-      margin-top: 22px;
+      margin-top: 23px;
     }
 
     .results-title {
-      font-weight: bold;
-      margin-bottom: 12px;
-      color: #438fb9;
+      text-align: center;
+      font-family: "Mali", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #548eaf;
+      margin-bottom: 13px;
     }
 
     .parcel {
-      border: 1px solid var(--border);
+      position: relative;
+      padding: 18px;
+      margin-bottom: 12px;
+      border: 1.5px solid #dcecf5;
+      border-radius: 17px;
       background: #fbfdff;
-      padding: 16px;
-      border-radius: 14px;
-      margin-bottom: 10px;
+    }
+
+    .parcel::before {
+      content: "📦";
+      position: absolute;
+      top: 13px;
+      right: 15px;
+      font-size: 20px;
+      opacity: 0.8;
+    }
+
+    .parcel-label {
+      color: #91a9b8;
+      font-size: 12px;
+      margin-bottom: 5px;
     }
 
     .tracking-number {
+      padding-right: 35px;
+      color: #398db7;
+      font-family: "Mali", sans-serif;
       font-size: 17px;
-      font-weight: bold;
-      letter-spacing: 0.4px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
       overflow-wrap: anywhere;
     }
 
     .shipping-date {
-      font-size: 12px;
       color: var(--muted);
-      margin-top: 7px;
+      font-size: 12px;
+      margin-top: 9px;
+    }
+
+    .status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #e9f7ef;
+      color: #69a987;
+      font-size: 11px;
     }
 
     .track-link {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 9px 13px;
-      border-radius: 9px;
-      background: var(--blue-light);
-      color: var(--blue-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 41px;
+      margin-top: 14px;
+      padding: 9px 12px;
+      border: 1px solid #d3eafa;
+      border-radius: 11px;
+      background: #edf8ff;
+      color: #438fb9;
       text-decoration: none;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 600;
+      transition: 0.2s ease;
     }
+
+    .track-link:hover {
+      background: #dff2ff;
+    }
+
+    /* Footer */
 
     .footer {
       text-align: center;
-      color: #9aabb7;
+      color: #9db2bf;
       font-size: 12px;
-      margin-top: 22px;
+      line-height: 1.8;
+      margin-top: 24px;
     }
 
-    @media (max-width: 380px) {
+    .footer-decoration {
+      color: #a9d4e9;
+      letter-spacing: 5px;
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 480px) {
+      body {
+        padding: 27px 13px 22px;
+      }
+
+      .container {
+        margin: 10px auto;
+      }
+
+      .header {
+        margin-bottom: 22px;
+      }
+
       .card {
-        padding: 22px 16px;
+        padding: 24px 18px 22px;
+        border-radius: 22px;
+      }
+
+      .card-heading {
+        margin-bottom: 20px;
+      }
+
+      .mode-button {
+        font-size: 12px;
+      }
+
+      .turnstile-area {
+        transform: scale(0.94);
+        transform-origin: center;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .card {
+        padding: 21px 14px;
+      }
+
+      .mode-switch {
+        gap: 5px;
+      }
+
+      .mode-button {
+        padding: 9px 4px;
+        font-size: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
       }
     }
   </style>
@@ -240,22 +514,52 @@
 
 <body>
   <main class="container">
+
     <header class="header">
-      <div class="logo">❄️</div>
+      <span class="sparkle left">✧</span>
+      <span class="sparkle right">✦</span>
+
+      <div class="logo-wrap">
+        <div class="logo">❄️</div>
+        <span class="logo-bow">🎀</span>
+      </div>
+
       <h1>Rinka Parcel Tracker</h1>
       <div class="subtitle">ระบบตรวจสอบเลขพัสดุของ Rinka Shop</div>
+
+      <div class="header-tag">
+        <span>♡</span>
+        <span>your little parcel corner</span>
+        <span>♡</span>
+      </div>
     </header>
 
     <section class="card">
+
+      <div class="card-heading">
+        <h2>Where is my parcel? ♡</h2>
+        <p>กรอกข้อมูลเพื่อค้นหาพัสดุของคุณได้เลยค่ะ</p>
+      </div>
+
       <form id="searchForm">
+
         <label class="field-label">เลือกวิธีค้นหา</label>
 
         <div class="mode-switch">
-          <button type="button" class="mode-button active" id="twitterMode">
-            Twitter / X
+          <button
+            type="button"
+            class="mode-button active"
+            id="twitterMode"
+          >
+            ♡ Twitter / X
           </button>
-          <button type="button" class="mode-button" id="phoneMode">
-            เบอร์โทรศัพท์
+
+          <button
+            type="button"
+            class="mode-button"
+            id="phoneMode"
+          >
+            ♡ เบอร์โทรศัพท์
           </button>
         </div>
 
@@ -263,6 +567,7 @@
           <label class="field-label" id="mainLabel" for="mainInput">
             Twitter / X
           </label>
+
           <input
             id="mainInput"
             type="text"
@@ -270,6 +575,7 @@
             autocomplete="off"
             required
           >
+
           <div class="hint" id="mainHint">
             กรอกชื่อแอคเคานต์ Twitter / X ที่ใช้สั่งซื้อ
           </div>
@@ -279,6 +585,7 @@
           <label class="field-label" for="last4Input">
             เลข 4 ตัวท้ายของเบอร์โทรศัพท์
           </label>
+
           <input
             id="last4Input"
             type="text"
@@ -287,6 +594,7 @@
             placeholder="เช่น 5678"
             autocomplete="off"
           >
+
           <div class="hint">
             ใช้ยืนยันตัวตนเพื่อแสดงเฉพาะพัสดุของเบอร์โทรศัพท์ที่ตรงกัน
           </div>
@@ -303,19 +611,28 @@
           ></div>
         </div>
 
-        <button class="search-button" id="searchButton" type="submit">
-          ค้นหาพัสดุ
+        <button
+          class="search-button"
+          id="searchButton"
+          type="submit"
+        >
+          ค้นหาพัสดุ ♡
         </button>
 
         <div class="message" id="message"></div>
+
       </form>
 
       <div class="results" id="results"></div>
+
     </section>
 
     <footer class="footer">
-      Rinka Shop · Parcel Tracking
+      <div class="footer-decoration">✧ ♡ ✧ ♡ ✧</div>
+      <div>Made with love by Rinka Shop</div>
+      <div>Parcel Tracking Service · ♡</div>
     </footer>
+
   </main>
 
   <script>
@@ -348,7 +665,10 @@
 
     function onTurnstileError() {
       turnstileToken = "";
-      showMessage("ไม่สามารถยืนยัน Turnstile ได้ กรุณาลองใหม่อีกครั้ง", "error");
+      showMessage(
+        "ไม่สามารถยืนยัน Turnstile ได้ กรุณาลองใหม่อีกครั้ง",
+        "error"
+      );
     }
 
     window.onTurnstileSuccess = onTurnstileSuccess;
@@ -373,6 +693,7 @@
 
         last4Field.classList.remove("hidden");
         last4Input.required = true;
+
       } else {
         phoneMode.classList.add("active");
         twitterMode.classList.remove("active");
@@ -428,12 +749,16 @@
 
       const title = document.createElement("div");
       title.className = "results-title";
-      title.textContent = `พบพัสดุ ${parcels.length} รายการ`;
+      title.textContent = `♡ พบพัสดุ ${parcels.length} รายการ ♡`;
       results.appendChild(title);
 
       parcels.forEach((parcel) => {
         const card = document.createElement("div");
         card.className = "parcel";
+
+        const label = document.createElement("div");
+        label.className = "parcel-label";
+        label.textContent = "เลขพัสดุของคุณ";
 
         const tracking = document.createElement("div");
         tracking.className = "tracking-number";
@@ -444,17 +769,25 @@
         date.textContent =
           "วันที่จัดส่ง: " + formatDate(parcel.shipped_date);
 
+        const status = document.createElement("div");
+        status.className = "status-label";
+        status.textContent = "● กำลังจัดส่ง";
+
         const link = document.createElement("a");
         link.className = "track-link";
-        link.href = "https://track.thailandpost.co.th/?trackNumber=" +
-  encodeURIComponent(parcel.tracking_number);
+        link.href =
+          "https://track.thailandpost.co.th/?trackNumber=" +
+          encodeURIComponent(parcel.tracking_number);
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "ติดตามพัสดุที่ไปรษณีย์ไทย ↗";
 
+        card.appendChild(label);
         card.appendChild(tracking);
         card.appendChild(date);
+        card.appendChild(status);
         card.appendChild(link);
+
         results.appendChild(card);
       });
     }
@@ -504,6 +837,7 @@
           last4,
           turnstileToken
         };
+
       } else {
         const phone = value.replace(/\D/g, "");
 
@@ -544,7 +878,7 @@
         }
 
         renderResults(data.parcels || []);
-     
+
       } catch (error) {
         console.error("Parcel search error:", error);
 
@@ -553,11 +887,13 @@
             "ค้นหาบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้งนะคะ",
             "error"
           );
+
         } else if (error.status === 403) {
           showMessage(
             "การยืนยันความปลอดภัยไม่ผ่าน กรุณาลองใหม่อีกครั้งค่ะ",
             "error"
           );
+
         } else {
           showMessage(
             "เกิดข้อผิดพลาดในการค้นหา กรุณาลองใหม่อีกครั้ง",
@@ -568,7 +904,7 @@
       } finally {
         isSearching = false;
         searchButton.disabled = false;
-        searchButton.textContent = "ค้นหาพัสดุ";
+        searchButton.textContent = "ค้นหาพัสดุ ♡";
 
         turnstileToken = "";
 
