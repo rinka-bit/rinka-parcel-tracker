@@ -535,7 +535,17 @@
 
         const data = await response.json();
 
-                if (!response.ok || !data.ok) {
+        // Worker ใช้ HTTP 400 พร้อมข้อความนี้สำหรับกรณีค้นหาไม่พบ
+        // แสดงผลแบบไม่พบพัสดุ โดยไม่เปิดเผยว่าบัญชีมีอยู่จริงหรือไม่
+        if (
+          response.status === 400 &&
+          data.error === "Please check your search information"
+        ) {
+          renderResults([]);
+          return;
+        }
+
+        if (!response.ok || !data.ok) {
           const error = new Error(
             data.message || data.error || "ไม่สามารถค้นหาพัสดุได้"
           );
