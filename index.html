@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -489,7 +488,7 @@
       if (searchMode === "twitter") {
         const twitter = value.replace(/^@/, "").trim();
 
-        if (!/^[A-Za-z0-9_]{1,30}$/.test(twitter)) {
+        if (!/^[A-Za-z0-9_]{1,15}$/.test(twitter)) {
           showMessage("กรุณาตรวจสอบ Username Twitter / X", "error");
           return;
         }
@@ -534,16 +533,6 @@
         });
 
         const data = await response.json();
-
-        // Worker ใช้ HTTP 400 พร้อมข้อความนี้สำหรับกรณีค้นหาไม่พบ
-        // แสดงผลแบบไม่พบพัสดุ โดยไม่เปิดเผยว่าบัญชีมีอยู่จริงหรือไม่
-        if (
-          response.status === 400 &&
-          data.error === "Please check your search information"
-        ) {
-          renderResults([]);
-          return;
-        }
 
         if (!response.ok || !data.ok) {
           const error = new Error(
